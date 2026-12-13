@@ -5,6 +5,7 @@ import { known } from '../lib/todo';
 
 const studio = (await getEntry('studio', 'studio'))!.data;
 const email = known(studio.links.email);
+const formspree = known(studio.formspree);
 
 const traits = [
   { t: 'High agency', d: "You see a problem, you fix it. You don't wait to be told." },
@@ -56,7 +57,8 @@ const traits = [
 
     <div class="apply" id="apply" data-reveal>
       <h2>Tell us what <span class="serif">you'd own.</span></h2>
-      <form class="form" data-contact-form data-email={email ?? ''} novalidate>
+      <form class="form" data-contact-form data-email={email ?? ''} data-formspree={formspree ?? ''} action={formspree ? `https://formspree.io/f/${formspree}` : undefined} method="POST" novalidate>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true" />
         <input type="hidden" name="type" value="Careers" />
         <div class="form__row">
           <label class="field">
@@ -69,7 +71,7 @@ const traits = [
           </label>
           <label class="field">
             <span>Portfolio link</span>
-            <input type="url" name="company" inputmode="url" placeholder="https://" />
+            <input type="url" name="portfolio" inputmode="url" placeholder="https://" />
           </label>
         </div>
         <label class="field">

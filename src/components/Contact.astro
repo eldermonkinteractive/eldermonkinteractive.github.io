@@ -4,6 +4,7 @@ import { known } from '../lib/todo';
 
 const studio = (await getEntry('studio', 'studio'))!.data;
 const email = known(studio.links.email);
+const formspree = known(studio.formspree);
 const itch = known(studio.links.itch);
 const linkedin = known(studio.links.linkedin);
 const location = known(studio.location);
@@ -74,7 +75,8 @@ const types = [
         </ul>
       </div>
 
-      <form class="form" data-contact-form data-email={email ?? ''} novalidate>
+      <form class="form" data-contact-form data-email={email ?? ''} data-formspree={formspree ?? ''} action={formspree ? `https://formspree.io/f/${formspree}` : undefined} method="POST" novalidate>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true" />
         <fieldset class="form__types">
           <legend>I'm interested in</legend>
           <div class="pills">

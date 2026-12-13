@@ -52,6 +52,8 @@ const studio = defineCollection({
       .min(2)
       .max(4),
     location: text,
+    // Formspree form ID (the part after formspree.io/f/). Both site forms post here.
+    formspree: z.union([z.literal(TODO), z.string().regex(/^[A-Za-z0-9]+$/, 'Formspree form ID, e.g. xyzabcde')]),
     links: z.object({
       email: emailOrTodo,
       itch: urlOrTodo,
