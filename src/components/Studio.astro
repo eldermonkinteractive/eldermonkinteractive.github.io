@@ -1,0 +1,196 @@
+---
+import { getEntry } from 'astro:content';
+import { known } from '../lib/todo';
+import Team from './Team.astro';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const a = (await getEntry('achievement', 'achievement'))!.data;
+const aLinks = [
+  { label: 'Play it', href: known(a.links.play) },
+  { label: 'Watch', href: known(a.links.video) },
+].filter((l) => l.href);
+---
+
+<section class="section section--paper studio" id="studio" aria-labelledby="studio-title">
+  <div class="container">
+    <div class="studio__grid">
+      <header class="section-head studio__head">
+        <p class="eyebrow" data-reveal>The studio</p>
+        <h2 id="studio-title" data-reveal style="--d:1">
+          A small team punching <span class="serif accent">above its weight.</span>
+        </h2>
+      </header>
+
+      <div class="studio__copy" data-reveal style="--d:2">
+        <p class="studio__lead">{studio.about}</p>
+      </div>
+    </div>
+
+    <ul role="list" class="stats">
+      {
+        studio.stats.map((s, i) => (
+          <li class="stat" data-reveal style={`--d:${i}`}>
+            <span class="stat__value">
+              {s.prefix}
+              <span data-count={s.value}>{s.value}</span>
+              {s.suffix}
+            </span>
+            <span class="stat__label">{s.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <aside class="award" data-reveal="scale" aria-label="Award">
+      <div class="award__trophy" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="var(--primary)"></path>
+          <path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="var(--primary)" stroke-width="3"></path>
+          <rect x="29" y="36" width="6" height="10" fill="var(--paper)"></rect>
+          <rect x="20" y="46" width="24" height="8" rx="2" fill="var(--paper)"></rect>
+          <text x="32" y="25" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="13" fill="var(--ink)">1</text>
+        </svg>
+      </div>
+      <div class="award__text">
+        <p class="award__kicker">{a.placement} · {a.event} · {a.date}</p>
+        <p class="award__title">
+          <strong>{a.game}</strong>, a {a.summary.charAt(0).toLowerCase() + a.summary.slice(1)}.
+        </p>
+      </div>
+      {
+        aLinks.length > 0 && (
+          <div class="award__links">
+            {aLinks.map((l) => (
+              <a href={l.href} class="btn btn--primary" target="_blank" rel="noopener">
+                {l.label} <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+      <span class="award__shine" aria-hidden="true"></span>
+    </aside>
+
+    <Team />
+  </div>
+</section>
+
+<style>
+  .studio {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .studio__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--s-7);
+    align-items: end;
+    margin-bottom: var(--s-8);
+  }
+  .studio__head {
+    margin-bottom: 0;
+  }
+  .studio__lead {
+    font-size: var(--fs-md);
+    line-height: 1.55;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgb(var(--paper-ink-rgb) / 0.15);
+  }
+  .stat {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-6) var(--s-5) var(--s-6) 0;
+  }
+  .stat + .stat {
+    padding-left: var(--s-5);
+    border-left: 1px solid rgb(var(--paper-ink-rgb) / 0.15);
+  }
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__label {
+    color: var(--mute-on-paper);
+    font-size: var(--fs-sm);
+  }
+
+  .award {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s-6);
+    margin-top: var(--s-7);
+    padding: clamp(1.5rem, 3vw, 2.6rem);
+    border-radius: var(--radius-lg);
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .award__trophy {
+    width: clamp(64px, 8vw, 96px);
+    animation: trophy 4s var(--ease-in-out) infinite;
+  }
+  @keyframes trophy {
+    50% {
+      transform: translateY(-6px) rotate(-4deg);
+    }
+  }
+  .award__kicker {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: var(--s-2);
+  }
+  .award__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .award__links {
+    display: flex;
+    gap: var(--s-3);
+  }
+  .award__shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.08) 50%, transparent 65%);
+    transform: translateX(-100%);
+    animation: shine 5s var(--ease-in-out) infinite 1s;
+  }
+  @keyframes shine {
+    40%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  @media (max-width: 900px) {
+    .studio__grid {
+      grid-template-columns: 1fr;
+    }
+    .stats {
+      grid-template-columns: 1fr;
+    }
+    .stat + .stat {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid rgb(var(--paper-ink-rgb) / 0.15);
+    }
+    .award {
+      grid-template-columns: auto 1fr;
+    }
+    .award__links {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

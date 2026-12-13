@@ -1,0 +1,469 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { known, knownList } from '../lib/todo';
+import { banner } from '../lib/figlet';
+
+interface Props {
+  game: CollectionEntry<'projects'>['data'];
+  index: number;
+}
+const { game, index } = Astro.props;
+const features = knownList(game.features);
+const engine = known(game.engine);
+const storeLabel = game.platforms.includes('Android') ? 'Google Play' : 'Steam';
+const links = [
+  { label: storeLabel, href: known(game.links.store) },
+  { label: 'itch.io', href: known(game.links.itch) },
+  { label: 'Trailer', href: known(game.links.trailer) },
+].filter((l) => l.href);
+const flip = index % 2 === 1;
+const ascii = game.art === 'onebit';
+const chess = game.art === 'chess';
+const image = known(game.media.image);
+const video = known(game.media.video);
+const isGif = video?.toLowerCase().endsWith('.gif');
+
+// ASCII-art title for One Bit Kill: split into two lines so it fits the column.
+const words = game.title.split(' ');
+const asciiTitle = ascii
+  ? [words.slice(0, -1).join(' '), words.at(-1) ?? ''].filter(Boolean).map(banner).join('\n')
+  : '';
+---
+
+<article
+  class:list={['game', `game--${game.accent}`, flip && 'game--flip', ascii && 'game--ascii', chess && 'game--chess']}
+  data-reveal
+>
+  {
+    ascii && (
+      <div class="band band--ascii" aria-hidden="true">
+        <canvas data-ascii-band />
+      </div>
+    )
+  }
+  {
+    chess && (
+      <>
+        <div class="band band--chess" aria-hidden="true">
+          <div class="chess-floor" />
+        </div>
+        <div class="band band--pieces" aria-hidden="true">
+          <canvas data-chess-band />
+        </div>
+      </>
+    )
+  }
+
+  <a href={`/games/${game.slug}`} class="game__media" data-cursor="View" aria-label={`View ${game.title}`}>
+    {
+      video && !isGif ? (
+        <video src={video} poster={image} autoplay muted loop playsinline preload="metadata" aria-label={game.media.alt} />
+      ) : video && isGif ? (
+        <img src={video} alt={game.media.alt} loading="lazy" />
+      ) : image ? (
+        <img src={image} alt={game.media.alt} loading="lazy" />
+      ) : (
+        <span class="slot" aria-hidden="true">
+          <span class="slot__icon">▶</span>
+          <span class="slot__title">{ascii ? '[ gameplay_footage.gif ]' : 'Gameplay footage'}</span>
+          <span class="slot__sub">Steam capsule &amp; trailer coming soon</span>
+        </span>
+      )
+    }
+    <span class="vf vf--tl" aria-hidden="true"></span>
+    <span class="vf vf--tr" aria-hidden="true"></span>
+    <span class="vf vf--bl" aria-hidden="true"></span>
+    <span class="vf vf--br" aria-hidden="true"></span>
+  </a>
+
+  <div class="game__body">
+    <div class="game__top">
+      <span class="game__num">{ascii ? `[0${index + 1}]` : `0${index + 1}`}</span>
+      <span class="tag"><span class="dot" aria-hidden="true"></span>{game.status}</span>
+    </div>
+
+    {
+      ascii ? (
+        <h3 class="game__title game__title--ascii">
+          <a href={`/games/${game.slug}`}>
+            <span class="visually-hidden">{game.title}</span>
+            <pre aria-hidden="true">{asciiTitle}</pre>
+          </a>
+        </h3>
+      ) : (
+        <h3 class="game__title">
+          <a href={`/games/${game.slug}`}>{game.title}</a>
+        </h3>
+      )
+    }
+    <p class="game__tagline">{game.tagline}</p>
+    <p class="game__summary">{game.summary}</p>
+
+    {
+      features.length > 0 && (
+        <ul role="list" class="game__features">
+          {features.map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    <dl class="game__meta">
+      <div><dt>Genre</dt><dd>{game.genre}</dd></div>
+      <div><dt>Platform</dt><dd>{game.platforms.join(', ')}</dd></div>
+      {engine && <div><dt>Engine</dt><dd>{engine}</dd></div>}
+    </dl>
+
+    <div class="game__ctas">
+      <a href={`/games/${game.slug}`} class="btn">
+        {ascii ? `> discover --${game.slug}` : `Discover ${game.title}`} <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      {
+        links.map((l) => (
+          <a href={l.href} class="btn btn--ghost" target="_blank" rel="noopener">
+            {l.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .game {
+    --accent: var(--primary);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    /* both showcases share one size */
+    min-height: clamp(560px, 76vh, 780px);
+    padding-block: var(--s-6);
+  }
+  .game--secondary {
+    --accent: var(--secondary-lite);
+  }
+  .game--flip .game__media {
+    order: 2;
+  }
+
+  /* ---------- Media slot ---------- */
+  .game__media {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    background: rgb(var(--ink-rgb) / 0.55);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition: background 0.4s;
+  }
+  .game__media:hover {
+    background: rgb(var(--ink-rgb) / 0.35);
+  }
+  .game__media:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+  .game__media img,
+  .game__media video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .slot {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-2);
+    text-align: center;
+    padding: var(--s-5);
+  }
+  .slot__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--s-2);
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: 1.2rem;
+    padding-left: 4px;
+    transition: transform 0.5s var(--ease-out), background 0.4s, color 0.4s;
+  }
+  .game__media:hover .slot__icon {
+    transform: scale(1.1);
+    background: var(--accent);
+    color: var(--ink);
+  }
+  .slot__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-md);
+  }
+  .slot__sub {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .vf {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 0 solid var(--accent);
+    transition: transform 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  .vf--tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .vf--tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .vf--bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .vf--br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  .game__media:hover .vf--tl { transform: translate(-8px, -8px); }
+  .game__media:hover .vf--tr { transform: translate(8px, -8px); }
+  .game__media:hover .vf--bl { transform: translate(-8px, 8px); }
+  .game__media:hover .vf--br { transform: translate(8px, 8px); }
+
+  /* ---------- Body ---------- */
+  .game__body {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    min-width: 0;
+  }
+  .game__top {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .game__num {
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .game__title {
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.045em;
+  }
+  .game__title a {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat;
+    transition: background-size 0.6s var(--ease-out);
+  }
+  .game__title a:hover {
+    background-size: 100% 3px;
+  }
+  .game__tagline {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-lg);
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .game__summary {
+    color: rgb(var(--paper-rgb) / 0.78);
+    max-width: 34rem;
+  }
+  .game__features {
+    display: grid;
+    gap: 0.55rem;
+    margin-block: var(--s-2);
+  }
+  .game__features li {
+    position: relative;
+    padding-left: 1.6rem;
+    font-size: var(--fs-sm);
+  }
+  .game__features li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+    rotate: 45deg;
+  }
+  .game__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--line);
+    width: 100%;
+  }
+  .game__meta dt {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .game__meta dd {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  .game__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  /* ---------- Full-bleed backdrops ---------- */
+  .band {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .band canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- One Bit Kill: everything in ASCII ---------- */
+  .band--ascii {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  }
+  .game--ascii .game__body {
+    padding: var(--s-6);
+    margin: calc(-1 * var(--s-6));
+    background: rgb(var(--ink-rgb) / 0.82);
+    border: 1px dashed rgb(var(--paper-rgb) / 0.22);
+    border-radius: 4px;
+  }
+  .game--ascii .game__body,
+  .game--ascii .game__body * {
+    font-family: var(--font-mono) !important;
+  }
+  .game--ascii .game__media {
+    border-radius: 0;
+    border: 1px dashed rgb(var(--paper-rgb) / 0.18);
+  }
+  .game--ascii .slot__title {
+    color: var(--primary);
+    font-size: var(--fs-sm);
+  }
+  .game--ascii .slot__icon {
+    border-radius: 0;
+  }
+  .game__title--ascii {
+    font-size: inherit;
+    letter-spacing: 0;
+    width: 100%;
+  }
+  .game__title--ascii a {
+    display: block;
+    background: none;
+  }
+  .game__title--ascii pre {
+    margin: 0;
+    font-size: clamp(5px, 0.95vw, 12.5px);
+    line-height: 1.05;
+    color: var(--paper);
+    white-space: pre;
+    overflow: hidden;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .game__title--ascii a:hover pre {
+    color: var(--primary);
+    text-shadow: 0 0 18px rgb(var(--primary-rgb) / 0.45);
+  }
+  .game--ascii .tag {
+    border-radius: 0;
+  }
+  .game--ascii .game__tagline {
+    font-style: normal;
+    font-size: var(--fs-md);
+  }
+  .game--ascii .game__tagline::before {
+    content: '> ';
+    color: var(--secondary-lite);
+  }
+  .game--ascii .game__summary {
+    font-size: var(--fs-sm);
+  }
+  .game--ascii .game__summary::before {
+    content: '// ';
+    color: var(--mute);
+  }
+  .game--ascii .game__features li::before {
+    content: '[x]';
+    width: auto;
+    height: auto;
+    border: 0;
+    rotate: none;
+    top: 0;
+    color: var(--primary);
+  }
+  .game--ascii .game__features li {
+    padding-left: 2.6rem;
+  }
+  .game--ascii .game__meta {
+    border-block: 1px dashed rgb(var(--paper-rgb) / 0.22);
+  }
+  .game--ascii .btn {
+    border-radius: 0;
+  }
+
+  /* ---------- CrumbleChess: board behind, pieces fall in front of the slot ---------- */
+  .chess-floor {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 14%;
+    bottom: -30%;
+    background: repeating-conic-gradient(
+        rgb(var(--paper-rgb) / 0.09) 0 25%,
+        rgb(var(--secondary-rgb) / 0.16) 0 50%
+      )
+      0 0 / 120px 120px;
+    transform: perspective(900px) rotateX(58deg);
+    transform-origin: 50% 0;
+    -webkit-mask-image: radial-gradient(70% 70% at 50% 20%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(70% 70% at 50% 20%, #000 30%, transparent 75%);
+  }
+  .band--chess {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 85%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 85%, transparent);
+  }
+  .band--pieces {
+    z-index: 2;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  @media (max-width: 900px) {
+    .game {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .game--flip .game__media {
+      order: 0;
+    }
+    .game--ascii .game__body {
+      margin: 0;
+      padding: var(--s-5);
+    }
+    .game__title--ascii pre {
+      font-size: clamp(4.5px, 2.15vw, 9px);
+    }
+  }
+</style>

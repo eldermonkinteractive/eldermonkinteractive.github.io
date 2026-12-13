@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "sarbo",
+    "order": 1,
+    "name": "Sarbojit Mandal",
+    "role": "Technical Game Designer",
+    "bio": "Builds game systems end-to-end, from combat and progression to the tools behind them. Four-plus years shipping in Unity and C#, and a first-place finish at GameJam Jaipur 2026.",
+    "skills": [
+      "Unity / C#",
+      "Systems design",
+      "Gameplay programming"
+    ],
+    "photo": "TODO",
+    "links": {
+      "linkedin": "TODO",
+      "itch": "https://xxsarboxx.itch.io/",
+      "site": "TODO"
+    }
+  },
+  {
+    "slug": "soham-chavan",
+    "order": 2,
+    "name": "Soham Chavan",
+    "role": "TODO",
+    "bio": "TODO",
+    "skills": [
+      "TODO"
+    ],
+    "photo": "TODO",
+    "links": {
+      "linkedin": "TODO",
+      "itch": "TODO",
+      "site": "TODO"
+    }
+  },
+  {
+    "slug": "abhisek-kulkarni",
+    "order": 3,
+    "name": "Abhisek Kulkarni",
+    "role": "TODO",
+    "bio": "TODO",
+    "skills": [
+      "TODO"
+    ],
+    "photo": "TODO",
+    "links": {
+      "linkedin": "TODO",
+      "itch": "TODO",
+      "site": "TODO"
+    }
+  }
+]

@@ -1,0 +1,222 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { known } from '../lib/todo';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const email = known(studio.links.email);
+
+const traits = [
+  { t: 'High agency', d: "You see a problem, you fix it. You don't wait to be told." },
+  { t: 'Ownership', d: 'You make the call and own the outcome, good or bad.' },
+  { t: 'Always learning', d: 'You pick things up fast and enjoy getting better at your craft.' },
+];
+---
+
+<Base
+  title="Careers · Eldermonk Interactive"
+  description="Join Eldermonk Interactive. We're looking for high-agency people who own their decisions and grow with us."
+>
+  <section class="careers container">
+    <header class="c-head">
+      <p class="eyebrow">Careers</p>
+      <h1>
+        <span class="line-mask"><span style="--d:0">Bring your agency.</span></span>
+        <span class="line-mask"><span style="--d:1"><em class="serif accent">Grow</em> with us.</span></span>
+      </h1>
+    </header>
+
+    <div class="c-grid">
+      <div class="c-block" data-reveal>
+        <h2>Who we're looking for</h2>
+        <ul role="list" class="traits">
+          {
+            traits.map((x, i) => (
+              <li>
+                <span class="traits__k">0{i + 1}</span>
+                <span>
+                  <strong>{x.t}.</strong> {x.d}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="c-block c-block--grow" data-reveal style="--d:1">
+        <h2>Learn and grow together</h2>
+        <p>
+          The games market never stands still. Platforms shift, tools change and players move on. We
+          don't pretend to have it all figured out: we research together, share what we learn and pick
+          up new skills as the market changes.
+        </p>
+        <p>As the studio grows, you grow with it.</p>
+      </div>
+    </div>
+
+    <div class="apply" id="apply" data-reveal>
+      <h2>Tell us what <span class="serif">you'd own.</span></h2>
+      <form class="form" data-contact-form data-email={email ?? ''} novalidate>
+        <input type="hidden" name="type" value="Careers" />
+        <div class="form__row">
+          <label class="field">
+            <span>Your name</span>
+            <input type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span>Portfolio link</span>
+            <input type="url" name="company" inputmode="url" placeholder="https://" />
+          </label>
+        </div>
+        <label class="field">
+          <span>What would you own here, and why you?</span>
+          <textarea name="message" rows="3" required></textarea>
+        </label>
+        <div class="form__foot">
+          <button type="submit" class="btn btn--primary">Send application <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .careers {
+    display: grid;
+    gap: var(--s-7);
+    padding-top: 150px;
+    padding-bottom: var(--s-8);
+  }
+  .c-head {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .c-head h1 {
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+  }
+  .c-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .c-block {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    padding: var(--s-6);
+    border-radius: var(--radius-lg);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .c-block h2 {
+    font-size: var(--fs-lg);
+  }
+  .c-block p {
+    color: rgb(var(--paper-rgb) / 0.78);
+  }
+  .c-block--grow {
+    background:
+      radial-gradient(90% 90% at 100% 0%, rgb(var(--primary-rgb) / 0.16), transparent 60%),
+      var(--ink-2);
+  }
+  .c-block--grow p:last-child {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-lg);
+    color: var(--primary);
+  }
+  .traits {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .traits li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--s-3);
+    color: rgb(var(--paper-rgb) / 0.78);
+  }
+  .traits strong {
+    color: var(--paper);
+  }
+  .traits__k {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--primary);
+    padding-top: 0.15em;
+  }
+  .apply {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+  }
+  .apply h2 {
+    font-size: var(--fs-xl);
+  }
+  .apply h2 .serif {
+    color: var(--primary);
+  }
+  .form {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .form__row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-5);
+  }
+  .field > span {
+    display: block;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: var(--s-2);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.5em 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    font-size: var(--fs-md);
+    resize: vertical;
+  }
+  .field input::placeholder {
+    color: rgb(var(--paper-rgb) / 0.3);
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--primary);
+  }
+  .field [aria-invalid='true'] {
+    border-bottom-color: #ff8f8f;
+  }
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .form__status {
+    font-size: var(--fs-sm);
+    color: var(--mute);
+  }
+  @media (max-width: 860px) {
+    .c-grid,
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { isTodo, known } from '../lib/todo';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const itch = known(studio.links.itch);
+const games = (await getCollection('games'))
+  .map((g) => g.data)
+  .sort((a, b) => (typeof b.year === 'number' ? b.year : 0) - (typeof a.year === 'number' ? a.year : 0));
+
+const show = (v: unknown) => (isTodo(v) ? '—' : String(v));
+const teamLabel = (t: number | string) => (isTodo(t) ? '—' : t === 1 ? 'Solo' : `${t} people`);
+---
+
+<section class="section section--paper archive" id="archive" aria-labelledby="archive-title">
+  <div class="container">
+    <div class="archive__top">
+      <header class="section-head archive__head">
+        <p class="eyebrow" data-reveal>Track record</p>
+        <h2 id="archive-title" data-reveal style="--d:1">
+          The <span class="serif accent">archive.</span>
+        </h2>
+        <p data-reveal style="--d:2">
+          Jam games, prototypes and experiments. Every one taught us something we now bring to our
+          own titles and to client work.
+        </p>
+      </header>
+      {
+        itch && (
+          <a href={itch} class="btn" target="_blank" rel="noopener" data-reveal>
+            Play them on itch.io <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="table-wrap" data-reveal>
+      <table class="table">
+        <caption class="visually-hidden">Games released by Eldermonk Interactive</caption>
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Year</th>
+            <th scope="col">Engine</th>
+            <th scope="col" class="hide-sm">Team</th>
+            <th scope="col" class="hide-sm">Context</th>
+            <th scope="col"><span class="visually-hidden">Link</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            games.map((g) => {
+              const url = known(g.itchUrl);
+              return (
+                <tr>
+                  <th scope="row">
+                    {url ? (
+                      <a href={url} target="_blank" rel="noopener">
+                        {g.title}
+                      </a>
+                    ) : (
+                      g.title
+                    )}
+                  </th>
+                  <td>{show(g.year)}</td>
+                  <td>{show(g.engine)}</td>
+                  <td class="hide-sm">{teamLabel(g.team)}</td>
+                  <td class="hide-sm">{show(g.context)}</td>
+                  <td class="arrow-cell" aria-hidden="true">{url ? '↗' : ''}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .archive__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--s-6);
+    flex-wrap: wrap;
+    margin-bottom: var(--s-7);
+  }
+  .archive__head {
+    margin-bottom: 0;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+  thead th {
+    text-align: left;
+    font-weight: 500;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute-on-paper);
+    padding: 0 var(--s-4) var(--s-3);
+    border-bottom: 1px solid rgb(var(--paper-ink-rgb) / 0.25);
+  }
+  tbody tr {
+    position: relative;
+    border-bottom: 1px solid rgb(var(--paper-ink-rgb) / 0.12);
+    transition:
+      background 0.35s,
+      color 0.35s;
+  }
+  tbody tr:hover {
+    background: var(--paper-ink);
+    color: var(--paper);
+  }
+  tbody th,
+  tbody td {
+    padding: var(--s-4);
+    text-align: left;
+    vertical-align: middle;
+  }
+  tbody th {
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  tbody tr:hover th {
+    color: var(--primary);
+  }
+  tbody td {
+    color: inherit;
+    opacity: 0.85;
+  }
+  .arrow-cell {
+    text-align: right;
+    font-size: var(--fs-md);
+  }
+  @media (max-width: 700px) {
+    .hide-sm {
+      display: none;
+    }
+    tbody th,
+    tbody td,
+    thead th {
+      padding-inline: var(--s-2);
+    }
+  }
+</style>

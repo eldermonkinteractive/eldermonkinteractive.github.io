@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import GameCard from './GameCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="section games" id="games" aria-labelledby="games-title">
+  <div class="container">
+    <header class="section-head games__head">
+      <p class="eyebrow" data-reveal>Our games</p>
+      <h2 id="games-title" data-reveal style="--d:1">
+        Original worlds, <span class="serif accent">built in-house.</span>
+      </h2>
+      <p data-reveal style="--d:2">
+        Two titles in active development: one for PC, one for mobile. Each is designed systems-first,
+        so it's easy to learn, hard to put down and built to grow.
+      </p>
+    </header>
+
+    <div class="games__list">
+      {projects.map((p, i) => <GameCard game={p.data} index={i} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .games__list {
+    display: grid;
+    gap: clamp(5rem, 10vw, 9rem);
+  }
+</style>

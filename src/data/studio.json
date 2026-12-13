@@ -1,0 +1,37 @@
+{
+  "name": "Eldermonk Interactive",
+  "founder": "Sarbo",
+  "founded": "TODO",
+  "tagline": "Small studio. Sharp games.",
+  "pitch": "We're an independent game studio crafting tight, replayable games for PC and Android, and helping partners ship theirs.",
+  "about": "Eldermonk Interactive is an indie studio built around one idea: small teams can make games that feel big. We research first, then design our systems meticulously around what the market needs, prototype fast with frontier AI, and polish until every hit, swipe and menu feels right. Between our own titles, we partner with clients to take their game ideas from a pitch to a store page.",
+  "stats": [
+    {
+      "value": 1,
+      "prefix": "#",
+      "suffix": "",
+      "label": "GameJam Jaipur 2026"
+    },
+    {
+      "value": 4,
+      "prefix": "",
+      "suffix": "+ yrs",
+      "label": "Shipping with Unity & C#"
+    },
+    {
+      "value": 2,
+      "prefix": "",
+      "suffix": "",
+      "label": "Games in progress"
+    }
+  ],
+  "location": "TODO",
+  "links": {
+    "email": "TODO",
+    "itch": "https://xxsarboxx.itch.io/",
+    "linkedin": "TODO",
+    "playstore": "TODO",
+    "x": "TODO",
+    "deck": "TODO"
+  }
+}

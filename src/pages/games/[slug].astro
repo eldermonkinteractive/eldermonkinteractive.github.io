@@ -1,0 +1,290 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GameArt from '../../components/GameArt.astro';
+import { known, knownList } from '../../lib/todo';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({
+    params: { slug: p.data.slug },
+    props: { game: p.data, next: all[(i + 1) % all.length].data },
+  }));
+}
+
+interface Props {
+  game: CollectionEntry<'projects'>['data'];
+  next: CollectionEntry<'projects'>['data'];
+}
+const { game, next } = Astro.props;
+const features = knownList(game.features);
+const storeLabel = game.platforms.includes('Android') ? 'Get it on Google Play' : 'Wishlist on Steam';
+const links = [
+  { label: storeLabel, href: known(game.links.store), primary: true },
+  { label: 'itch.io', href: known(game.links.itch), primary: false },
+  { label: 'Watch trailer', href: known(game.links.trailer), primary: false },
+  { label: 'Press kit', href: known(game.links.presskit), primary: false },
+].filter((l) => l.href);
+const facts = [
+  { k: 'Genre', v: game.genre },
+  { k: 'Platforms', v: game.platforms.join(', ') },
+  { k: 'Engine', v: known(game.engine) },
+  { k: 'Status', v: game.status },
+  { k: 'Release', v: known(game.facts.release) },
+  { k: 'Stores', v: known(game.facts.stores) },
+  { k: 'Team', v: known(game.facts.team) },
+].filter((f) => f.v);
+---
+
+<Base title={`${game.title} · Eldermonk Interactive`} description={`${game.title}: ${game.tagline} ${game.summary}`}>
+  <article class={`gp gp--${game.accent}`}>
+    <header class="gp__hero container">
+      <a href="/#games" class="gp__back">← All games</a>
+      <div class="gp__head">
+        <span class="tag"><span class="dot" aria-hidden="true"></span>{game.status}</span>
+        <h1 class="gp__title">
+          <span class="line-mask"><span>{game.title}</span></span>
+        </h1>
+        <p class="gp__tagline">{game.tagline}</p>
+        {
+          links.length > 0 && (
+            <div class="gp__ctas">
+              {links.map((l) => (
+                <a href={l.href} class:list={['btn', l.primary ? 'btn--primary' : 'btn--ghost']} target="_blank" rel="noopener">
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      <div class="gp__art" data-tilt data-reveal="scale">
+        <GameArt art={game.art} title={game.title} />
+      </div>
+    </header>
+
+    <div class="container gp__body">
+      <section class="gp__main" aria-labelledby="overview">
+        <p class="eyebrow" id="overview">Overview</p>
+        <p class="gp__summary" data-reveal>{game.summary}</p>
+
+        {
+          features.length > 0 && (
+            <>
+              <h2 class="gp__h2" data-reveal>Key features</h2>
+              <ul role="list" class="gp__features">
+                {features.map((f, i) => (
+                  <li data-reveal style={`--d:${i}`}>
+                    <span class="gp__fnum">0{i + 1}</span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </section>
+
+      <aside class="gp__facts" data-reveal aria-label="Game facts">
+        <dl>
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+
+    <section class="container gp__cta" data-reveal aria-label="Partner on this game">
+      <div>
+        <h2>Interested in {game.title}?</h2>
+        <p>We're open to investment, publishing and platform partnerships for this title.</p>
+      </div>
+      <a href="/#contact" class="btn btn--primary">Talk to us <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+
+    {
+      next.slug !== game.slug && (
+        <a href={`/games/${next.slug}`} class="gp__next container" data-cursor="Next">
+          <span class="eyebrow">Next game</span>
+          <span class="gp__next-title">{next.title} <span aria-hidden="true">→</span></span>
+        </a>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .gp {
+    --accent: var(--primary);
+  }
+  .gp--secondary {
+    --accent: var(--secondary-lite);
+  }
+  .gp__hero {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--s-8);
+    align-items: center;
+    padding-top: 150px;
+    padding-bottom: var(--s-8);
+  }
+  .gp__back {
+    grid-column: 1 / -1;
+    font-size: var(--fs-sm);
+    color: var(--mute);
+    transition: color 0.3s;
+  }
+  .gp__back:hover {
+    color: var(--paper);
+  }
+  .gp__head {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .gp__title {
+    font-size: clamp(2.6rem, 1.2rem + 5vw, 6.2rem);
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+  }
+  .gp__tagline {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+    color: var(--accent);
+  }
+  .gp__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .gp__art {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.7s var(--ease-out);
+  }
+  .gp__body {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: var(--s-8);
+    padding-block: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+  .gp__summary {
+    margin-top: var(--s-4);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .gp__h2 {
+    font-size: var(--fs-xl);
+    margin-top: var(--s-8);
+    margin-bottom: var(--s-5);
+  }
+  .gp__features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .gp__features li {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .gp__fnum {
+    font-family: var(--font-display);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  .gp__facts dl {
+    position: sticky;
+    top: 110px;
+    display: grid;
+    padding: var(--s-6);
+    border-radius: var(--radius-lg);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .gp__facts dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .gp__facts dl > div:last-child {
+    border-bottom: 0;
+  }
+  .gp__facts dt {
+    color: var(--mute);
+    font-size: var(--fs-sm);
+  }
+  .gp__facts dd {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-align: right;
+  }
+  .gp__cta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    margin-block: var(--s-6) var(--s-8);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(70% 120% at 0% 0%, rgb(var(--primary-rgb) / 0.25), transparent 60%),
+      var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .gp__cta h2 {
+    font-size: var(--fs-xl);
+  }
+  .gp__cta p {
+    color: var(--mute);
+    margin-top: var(--s-2);
+  }
+  .gp__next {
+    display: grid;
+    gap: var(--s-3);
+    padding-block: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+  .gp__next-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    transition:
+      color 0.4s,
+      transform 0.6s var(--ease-out);
+  }
+  .gp__next:hover .gp__next-title {
+    color: var(--primary);
+    transform: translateX(14px);
+  }
+  @media (max-width: 900px) {
+    .gp__hero,
+    .gp__body {
+      grid-template-columns: 1fr;
+    }
+    .gp__features {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

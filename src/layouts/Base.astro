@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Cursor from '../components/Cursor.astro';
+import '@fontsource-variable/jetbrains-mono';
+import { paletteCss, PALETTES, DEFAULT_PALETTE } from '../lib/palettes';
+
+const inkHex = PALETTES.find((p) => p.id === DEFAULT_PALETTE)!.ink;
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'Eldermonk Interactive: Independent game studio',
+  description = 'Eldermonk Interactive is an independent game studio building original PC and Android games, and partnering with clients to develop theirs.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={inkHex} />
+    <style is:global set:html={paletteCss()}></style>
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body id="top">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Cursor />
+    <div class="grain" aria-hidden="true"></div>
+
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

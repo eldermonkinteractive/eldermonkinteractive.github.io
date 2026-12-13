@@ -1,0 +1,233 @@
+---
+import { getEntry, getCollection } from 'astro:content';
+import { known } from '../lib/todo';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const deck = known(studio.links.deck);
+
+const reasons = [
+  {
+    icon: 'M4 20h16M6 16l4-6 4 3 5-8',
+    title: 'Proven at shipping',
+    text: 'A first-place finish at GameJam Jaipur 2026, and a habit of finishing what we start.',
+  },
+  {
+    icon: 'M12 3v18M3 12h18M6 6l12 12M18 6 6 18',
+    title: 'Systems-first design',
+    text: 'Replayable loops, upgrade systems and procedural content give our games long tails.',
+  },
+  {
+    icon: 'M4 6h10v12H4zM16 9h4v9h-4z',
+    title: 'Two platforms, two audiences',
+    text: 'A PC roguelike and a mobile puzzle game: a portfolio that spreads risk across markets.',
+  },
+  {
+    icon: 'M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z',
+    title: 'Lean and focused',
+    text: 'A small, focused team: budgets go into the game, not overhead.',
+  },
+];
+---
+
+<section class="section investors" id="investors" aria-labelledby="inv-title">
+  <div class="container">
+    <div class="inv__grid">
+      <header class="section-head inv__head">
+        <p class="eyebrow" data-reveal>For investors &amp; publishers</p>
+        <h2 id="inv-title" data-reveal style="--d:1">
+          Back the next <span class="serif accent">breakout</span> indie.
+        </h2>
+        <p data-reveal style="--d:2">
+          We're looking for investment and publishing partners to take One Bit Kill and CrumbleChess
+          from development to launch, and to grow the studio behind them.
+        </p>
+        <div class="inv__ctas" data-reveal style="--d:3">
+          {
+            deck ? (
+              <a href={deck} class="btn btn--primary" target="_blank" rel="noopener">
+                View our pitch deck <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            ) : (
+              <a href="#contact" class="btn btn--primary" data-inquiry="investor">
+                Request our pitch deck <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )
+          }
+          <a href="#games" class="btn btn--ghost">See the games</a>
+        </div>
+      </header>
+
+      <div class="pipeline" data-reveal="scale" style="--d:2">
+        <p class="pipeline__label">Pipeline</p>
+        <ul role="list">
+          {
+            projects.map((p) => (
+              <li class={`pipeline__item pipeline__item--${p.data.accent}`}>
+                <span class="pipeline__name">{p.data.title}</span>
+                <span class="pipeline__meta">
+                  {p.data.genre} · {p.data.platforms.join(', ')}
+                </span>
+                <span class="tag">
+                  <span class="dot" aria-hidden="true" />
+                  {p.data.status}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <ul role="list" class="reasons" data-spotlight>
+      {
+        reasons.map((r, i) => (
+          <li class="reason" data-reveal style={`--d:${i}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="reason__icon">
+              <path d={r.icon} />
+            </svg>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .investors {
+    background:
+      radial-gradient(45% 30% at 85% 32%, rgb(var(--secondary-rgb) / 0.14), transparent 100%),
+      radial-gradient(40% 28% at 10% 75%, rgb(var(--primary-rgb) / 0.1), transparent 100%),
+      var(--ink);
+  }
+  .inv__grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--s-8);
+    align-items: center;
+    margin-bottom: var(--s-8);
+  }
+  .inv__head {
+    margin-bottom: 0;
+  }
+  .inv__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .pipeline {
+    padding: var(--s-6);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+  .pipeline__label {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: var(--s-4);
+  }
+  .pipeline ul {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .pipeline__item {
+    --accent: var(--primary);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem var(--s-4);
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    border-left: 3px solid var(--accent);
+  }
+  .pipeline__item--secondary {
+    --accent: var(--secondary-lite);
+  }
+  .pipeline__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-md);
+  }
+  .pipeline__meta {
+    grid-row: 2;
+    font-size: var(--fs-sm);
+    color: var(--mute);
+  }
+  .pipeline__item .tag {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .reasons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-4);
+  }
+  .reason {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .reason::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      380px circle at var(--mx, -100px) var(--my, -100px),
+      rgb(var(--primary-rgb) / 0.16),
+      transparent 50%
+    );
+  }
+  .reason__icon {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-bottom: var(--s-3);
+  }
+  .reason h3 {
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+  .reason p {
+    color: var(--mute);
+    font-size: var(--fs-sm);
+  }
+  @media (max-width: 1000px) {
+    .inv__grid {
+      grid-template-columns: 1fr;
+    }
+    .reasons {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .reasons {
+      grid-template-columns: 1fr;
+    }
+    .pipeline__item {
+      grid-template-columns: 1fr;
+    }
+    .pipeline__item .tag {
+      grid-row: auto;
+      justify-self: start;
+      margin-top: var(--s-2);
+    }
+  }
+</style>

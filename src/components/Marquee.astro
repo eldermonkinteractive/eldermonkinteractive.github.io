@@ -1,0 +1,122 @@
+---
+// Terminal-style ticker: each capability reads like a command at a prompt.
+const items = [
+  'PC games',
+  'Android games',
+  'Rapid prototyping',
+  'Market research',
+  'Combat systems',
+  'Procedural generation',
+  'Game feel & polish',
+  'Unity / C#',
+  'Co-development',
+];
+---
+
+<div class="cli" aria-label="What we do">
+  <div class="cli__bar" aria-hidden="true">
+    <span class="cli__dot"></span><span class="cli__dot"></span><span class="cli__dot"></span>
+    <span class="cli__path">eldermonk ~ capabilities</span>
+  </div>
+  <div class="cli__track">
+    {
+      [0, 1].map((copy) => (
+        <ul role="list" class="cli__group" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {items.map((t) => (
+            <li>
+              <span class="cli__prompt" aria-hidden="true">&gt;</span>
+              <span class="cli__text">{t}</span>
+              <span class="cli__caret" aria-hidden="true">_</span>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .cli {
+    --orange: var(--secondary-lite);
+    position: relative;
+    margin-block: var(--s-6);
+    background: var(--ink-2);
+    border-block: 2px solid var(--orange);
+    font-family: var(--font-mono);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .cli__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.55rem var(--gutter);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.72rem;
+    color: var(--mute);
+  }
+  .cli__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .cli__dot:first-child {
+    background: var(--orange);
+  }
+  .cli__path {
+    margin-left: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+  .cli__track {
+    display: flex;
+    width: max-content;
+    padding-block: var(--s-5);
+    animation: cli-scroll 42s linear infinite;
+  }
+  .cli:hover .cli__track {
+    animation-play-state: paused;
+  }
+  .cli__group {
+    display: flex;
+    flex: none;
+  }
+  .cli li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    padding-right: 3.2rem;
+    font-size: clamp(1.05rem, 0.8rem + 1vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .cli__prompt {
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .cli__text {
+    color: rgb(var(--paper-rgb) / 0.92);
+  }
+  .cli__caret {
+    color: var(--orange);
+    font-weight: 700;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .cli li:nth-child(3n + 2) .cli__caret {
+    animation-delay: -0.4s;
+  }
+  .cli li:nth-child(3n) .cli__caret {
+    animation-delay: -0.8s;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes cli-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

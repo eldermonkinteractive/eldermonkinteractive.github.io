@@ -1,0 +1,46 @@
+[
+  {
+    "id": "android",
+    "order": 1,
+    "title": "Android game development",
+    "blurb": "Mobile games built for touch from day one: tight core loops, high retention and performance on real-world devices.",
+    "tags": [
+      "Unity",
+      "Google Play",
+      "Touch UX"
+    ]
+  },
+  {
+    "id": "pc",
+    "order": 2,
+    "title": "PC game development",
+    "blurb": "Full PC productions or vertical slices, from core loop to Steam-ready build, with mouse, keyboard and controller support.",
+    "tags": [
+      "Unity",
+      "Steam",
+      "Controller support"
+    ]
+  },
+  {
+    "id": "prototyping",
+    "order": 3,
+    "title": "Rapid prototyping",
+    "blurb": "Got an idea? We turn it into a playable prototype fast, so you can test the fun before committing a budget.",
+    "tags": [
+      "Market tests",
+      "Vertical slices",
+      "Pitch builds"
+    ]
+  },
+  {
+    "id": "polish",
+    "order": 4,
+    "title": "Co-development & polish",
+    "blurb": "Plug us into your team to add features, fix the feel, optimise performance and get your game over the finish line.",
+    "tags": [
+      "Game feel",
+      "Optimisation",
+      "UI"
+    ]
+  }
+]

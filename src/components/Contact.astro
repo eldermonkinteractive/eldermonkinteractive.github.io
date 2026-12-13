@@ -1,0 +1,303 @@
+---
+import { getEntry } from 'astro:content';
+import { known } from '../lib/todo';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const email = known(studio.links.email);
+const itch = known(studio.links.itch);
+const linkedin = known(studio.links.linkedin);
+const location = known(studio.location);
+
+const types = [
+  { id: 'investor', label: 'Investment' },
+  { id: 'publisher', label: 'Publishing' },
+  { id: 'client', label: 'Client project' },
+  { id: 'press', label: 'Press' },
+  { id: 'careers', label: 'Joining the team' },
+  { id: 'other', label: 'Something else' },
+];
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact__card" data-reveal="scale">
+      <div class="contact__intro">
+        <p class="eyebrow">Get in touch</p>
+        <h2 id="contact-title">
+          Let's <span class="serif">talk.</span>
+        </h2>
+        <p class="contact__lede">
+          Investing, publishing, or a game you want built? Tell us a little about it and we'll get back
+          to you soon.
+        </p>
+
+        <ul role="list" class="contact__direct">
+          {
+            email && (
+              <li>
+                <span class="contact__k">Email</span>
+                <button type="button" class="contact__copy" data-copy={email}>
+                  <span data-copy-label>{email}</span>
+                  <span class="contact__copy-hint" aria-hidden="true">Copy</span>
+                </button>
+              </li>
+            )
+          }
+          {
+            itch && (
+              <li>
+                <span class="contact__k">itch.io</span>
+                <a href={itch} target="_blank" rel="noopener">
+                  {itch.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗
+                </a>
+              </li>
+            )
+          }
+          {
+            linkedin && (
+              <li>
+                <span class="contact__k">LinkedIn</span>
+                <a href={linkedin} target="_blank" rel="noopener">
+                  Eldermonk Interactive ↗
+                </a>
+              </li>
+            )
+          }
+          {
+            location && (
+              <li>
+                <span class="contact__k">Based in</span>
+                <span>{location}</span>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+
+      <form class="form" data-contact-form data-email={email ?? ''} novalidate>
+        <fieldset class="form__types">
+          <legend>I'm interested in</legend>
+          <div class="pills">
+            {
+              types.map((t, i) => (
+                <label class="pill">
+                  <input type="radio" name="type" value={t.label} data-type={t.id} checked={i === 0} />
+                  <span>{t.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="form__row">
+          <label class="field">
+            <span>Your name</span>
+            <input type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Company <em>(optional)</em></span>
+          <input type="text" name="company" autocomplete="organization" />
+        </label>
+        <label class="field">
+          <span>Message</span>
+          <textarea name="message" rows="4" required></textarea>
+        </label>
+
+        <div class="form__foot">
+          <button type="submit" class="btn btn--primary">
+            Send message <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: clamp(1.6rem, 5vw, 4.5rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(80% 90% at 0% 0%, rgb(var(--primary-rgb) / 0.28), transparent 60%),
+      radial-gradient(70% 80% at 100% 100%, rgb(var(--secondary-rgb) / 0.22), transparent 60%),
+      var(--ink-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .contact__intro {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+  .contact__intro h2 {
+    font-size: var(--fs-2xl);
+  }
+  .contact__intro h2 .serif {
+    color: var(--primary);
+  }
+  .contact__lede {
+    color: rgb(var(--paper-rgb) / 0.78);
+    font-size: var(--fs-md);
+    max-width: 30rem;
+  }
+  .contact__direct {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+  }
+  .contact__direct li {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .contact__k {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .contact__direct a,
+  .contact__copy {
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    justify-self: start;
+    transition: color 0.3s;
+  }
+  .contact__direct a:hover,
+  .contact__copy:hover {
+    color: var(--primary);
+  }
+  .contact__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .contact__copy-hint {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    padding: 0.2em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--mute);
+  }
+
+  .form {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .form__types {
+    border: 0;
+    padding: 0;
+  }
+  .form__types legend,
+  .field > span {
+    display: block;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: var(--s-3);
+  }
+  .field em {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pill span {
+    display: inline-block;
+    padding: 0.6em 1.1em;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .pill:hover span {
+    border-color: var(--paper);
+  }
+  .pill input:checked + span {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+  .pill input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-5);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.6em 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    font-size: var(--fs-md);
+    resize: vertical;
+    transition: border-color 0.3s;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--primary);
+  }
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    box-shadow: 0 2px 0 0 var(--primary);
+  }
+  .field [aria-invalid='true'] {
+    border-bottom-color: #ff8f8f;
+  }
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+    margin-top: var(--s-2);
+  }
+  .form__status {
+    font-size: var(--fs-sm);
+    color: var(--mute);
+  }
+  @media (max-width: 900px) {
+    .contact__card {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

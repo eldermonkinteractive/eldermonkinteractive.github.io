@@ -1,0 +1,54 @@
+---
+interface Props {
+  size?: number;
+  withText?: boolean;
+}
+const { size = 34, withText = true } = Astro.props;
+---
+
+<span class="logo">
+  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" class="logo__mark">
+    <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.35"></circle>
+    <path d="M9 31 V19 a11 11 0 0 1 22 0 V31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+    <path d="M15 31 V21 a5 5 0 0 1 10 0 V31" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"></path>
+    <circle cx="20" cy="9.5" r="1.9" fill="var(--primary)"></circle>
+  </svg>
+  {
+    withText && (
+      <span class="logo__text">
+        Eldermonk<span class="logo__sub">Interactive</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .logo__mark {
+    flex: none;
+    transition: transform 0.8s var(--ease-out);
+  }
+  a:hover .logo__mark {
+    transform: rotate(-12deg);
+  }
+  .logo__text {
+    display: grid;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .logo__sub {
+    font-weight: 500;
+    font-size: 0.62rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-top: 0.3em;
+  }
+</style>

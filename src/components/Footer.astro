@@ -1,0 +1,163 @@
+---
+import { getEntry } from 'astro:content';
+import Logo from './Logo.astro';
+import { known } from '../lib/todo';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+const year = new Date().getFullYear();
+const base = Astro.url.pathname === '/' ? '' : '/';
+
+const social = [
+  { label: 'itch.io', href: known(studio.links.itch) },
+  { label: 'Google Play', href: known(studio.links.playstore) },
+  { label: 'LinkedIn', href: known(studio.links.linkedin) },
+  { label: 'X / Twitter', href: known(studio.links.x) },
+].filter((s) => s.href);
+const email = known(studio.links.email);
+const location = known(studio.location);
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__big" aria-hidden="true">
+      <span>Let's make</span> <span class="serif accent">something</span> <span>good.</span>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="/" aria-label="Eldermonk Interactive, home"><Logo size={40} /></a>
+        <p>{studio.tagline} Independent games for PC and Android.</p>
+      </div>
+
+      <nav aria-label="Footer" class="footer__col">
+        <h2>Explore</h2>
+        <ul role="list">
+          <li><a href={`${base}#games`}>Our games</a></li>
+          <li><a href={`${base}#services`}>Services</a></li>
+          <li><a href={`${base}#team`}>Team</a></li>
+          <li><a href={`${base}#investors`}>Investors</a></li>
+          <li><a href="/careers">Careers</a></li>
+          <li><a href={`${base}#contact`}>Contact</a></li>
+        </ul>
+      </nav>
+
+      {
+        social.length > 0 && (
+          <div class="footer__col">
+            <h2>Follow</h2>
+            <ul role="list">
+              {social.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener">
+                    {s.label} <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="footer__col">
+        <h2>Contact</h2>
+        <ul role="list">
+          {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+          {location && <li>{location}</li>}
+          <li><a href={`${base}#contact`}>Start a project</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} {studio.name}. All rights reserved.</span>
+      <span class="footer__credits">
+        3D models: <a href="https://poly.pizza/m/6365MG_Pr_f" target="_blank" rel="noopener">Videogame Controller</a> by Poly by Google
+        (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>),{' '}
+        <a href="https://poly.pizza/m/V2Ebx3pvo4" target="_blank" rel="noopener">Computer Mouse</a> by CreativeTrio (CC0)
+      </span>
+      <a href="#top" class="footer__top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-top: var(--section);
+    padding-bottom: var(--s-6);
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .footer__big {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 9vw, 9rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    margin-bottom: var(--s-8);
+  }
+  .footer__big .serif {
+    letter-spacing: -0.02em;
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--s-7);
+    padding-bottom: var(--s-8);
+  }
+  .footer__brand p {
+    margin-top: var(--s-5);
+    color: var(--mute);
+    max-width: 22rem;
+  }
+  .footer__col h2 {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: var(--s-4);
+  }
+  .footer__col ul {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .footer__col a {
+    position: relative;
+    transition: color 0.3s;
+  }
+  .footer__col a:hover {
+    color: var(--primary);
+  }
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    flex-wrap: wrap;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    color: var(--mute);
+  }
+  .footer__credits {
+    font-size: var(--fs-xs);
+  }
+  .footer__credits a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .footer__credits a:hover {
+    color: var(--paper);
+  }
+  .footer__top:hover {
+    color: var(--paper);
+  }
+  @media (max-width: 860px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

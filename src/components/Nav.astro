@@ -1,0 +1,204 @@
+---
+import Logo from './Logo.astro';
+
+const base = Astro.url.pathname === '/' ? '' : '/';
+const links = [
+  { href: `${base}#games`, label: 'Games' },
+  { href: `${base}#studio`, label: 'Studio' },
+  { href: `${base}#services`, label: 'Services' },
+  { href: `${base}#investors`, label: 'Investors' },
+  { href: '/careers', label: 'Careers' },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="nav__inner container">
+    <a href="/" class="nav__logo" aria-label="Eldermonk Interactive, home">
+      <Logo />
+    </a>
+
+    <nav aria-label="Primary" class="nav__links">
+      <ul role="list">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="nav__link">
+                <span data-text={l.label}>{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a href={`${base}#contact`} class="btn btn--primary nav__cta">Work with us <span class="arrow" aria-hidden="true">→</span></a>
+
+    <button class="nav__toggle" aria-expanded="false" aria-controls="mobile-menu" data-nav-toggle>
+      <span class="visually-hidden">Menu</span>
+      <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+    <ul role="list" class="container">
+      {
+        [...links, { href: `${base}#contact`, label: 'Contact' }].map((l, i) => (
+          <li style={`--i:${i}`}>
+            <a href={l.href}>
+              <span class="mobile-menu__num">0{i + 1}</span>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    padding-block: 1.1rem;
+    transition:
+      padding 0.5s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--ink-rgb) / 0.72);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  :global(.nav-scrolled) .nav {
+    padding-block: 0.7rem;
+  }
+  :global(.nav-scrolled) .nav::before,
+  :global(.menu-open) .nav::before {
+    opacity: 1;
+  }
+  :global(.nav-hidden) .nav {
+    transform: translateY(-100%);
+  }
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .nav__logo {
+    margin-right: auto;
+  }
+  .nav__links ul {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .nav__link {
+    display: block;
+    padding: 0.55em 0.95em;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: rgb(var(--paper-rgb) / 0.75);
+    overflow: hidden;
+    transition: color 0.3s;
+  }
+  .nav__link span {
+    position: relative;
+    display: inline-block;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .nav__link span::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 130%;
+    color: var(--primary);
+  }
+  .nav__link:hover {
+    color: var(--paper);
+  }
+  .nav__link:hover span {
+    transform: translateY(-130%);
+  }
+  .nav__toggle {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    cursor: pointer;
+  }
+  .nav__burger {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+  }
+  .nav__burger i {
+    width: 18px;
+    height: 1.5px;
+    background: var(--paper);
+    transition: transform 0.4s var(--ease-out);
+  }
+  [aria-expanded='true'] .nav__burger i:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  [aria-expanded='true'] .nav__burger i:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    display: grid;
+    align-items: center;
+    background: var(--ink);
+    padding-top: 80px;
+  }
+  .mobile-menu[hidden] {
+    display: none;
+  }
+  .mobile-menu ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .mobile-menu a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    padding-block: 0.2rem;
+    animation: menu-in 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 60ms + 80ms);
+  }
+  .mobile-menu__num {
+    font-size: var(--fs-xs);
+    color: var(--primary);
+    letter-spacing: 0.1em;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+  }
+  @media (max-width: 920px) {
+    .nav__links,
+    .nav__cta {
+      display: none;
+    }
+    .nav__toggle {
+      display: grid;
+      place-items: center;
+    }
+  }
+</style>

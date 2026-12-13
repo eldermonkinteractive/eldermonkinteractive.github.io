@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · Eldermonk Interactive">
+  <section class="nf container">
+    <p class="eyebrow">Error 404</p>
+    <h1>This level <span class="serif accent">doesn't exist.</span></h1>
+    <p>The page you're looking for was moved, deleted or never spawned.</p>
+    <a href="/" class="btn btn--primary">Respawn at home <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 90vh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--s-5);
+    padding-top: 120px;
+  }
+  .nf h1 {
+    font-size: var(--fs-2xl);
+  }
+  .nf p:not(.eyebrow) {
+    color: var(--mute);
+    font-size: var(--fs-md);
+  }
+</style>

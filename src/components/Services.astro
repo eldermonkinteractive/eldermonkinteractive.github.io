@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const steps = [
+  { title: 'Discover', text: 'We dig into your idea, audience and budget, then agree on scope, platform and milestones.' },
+  { title: 'Prototype', text: 'A playable build early, so we can test the core loop and find the fun before scaling up.' },
+  { title: 'Build', text: 'Regular milestone builds you can play, with clear progress and no surprises.' },
+  { title: 'Launch & support', text: 'Store submission, polish and post-launch updates to keep players coming back.' },
+];
+---
+
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <header class="section-head services__head">
+      <p class="eyebrow" data-reveal>For clients</p>
+      <h2 id="services-title" data-reveal style="--d:1">
+        Your game, <span class="serif accent">built right.</span>
+      </h2>
+      <p data-reveal style="--d:2">
+        We partner with founders, brands and studios to build Android and PC games, from a first
+        prototype to a polished release.
+      </p>
+    </header>
+
+    <ol role="list" class="svc">
+      {
+        services.map((s, i) => (
+          <li class="svc__row" data-reveal style={`--d:${i % 3}`}>
+            <span class="svc__num">0{i + 1}</span>
+            <h3 class="svc__title">{s.data.title}</h3>
+            <p class="svc__blurb">{s.data.blurb}</p>
+            <ul role="list" class="svc__tags">
+              {s.data.tags.map((t) => (
+                <li class="tag">{t}</li>
+              ))}
+            </ul>
+            <span class="svc__arrow" aria-hidden="true">↗</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="process">
+      <h3 class="process__title" data-reveal>How we work</h3>
+      <div class="process__track" data-process>
+      <span class="process__line" aria-hidden="true"><span></span></span>
+      <ol role="list" class="process__steps">
+        {
+          steps.map((s, i) => (
+            <li class="step" data-reveal style={`--d:${i}`}>
+              <span class="step__dot" aria-hidden="true">{i + 1}</span>
+              <h4>{s.title}</h4>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      </div>
+      <div class="process__cta" data-reveal>
+        <a href="#contact" class="btn btn--primary" data-inquiry="client">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .svc {
+    border-top: 1px solid var(--line);
+  }
+  .svc__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem 1.1fr 1.4fr auto;
+    grid-template-areas:
+      'num title blurb arrow'
+      'num title tags arrow';
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    align-items: start;
+    padding: var(--s-6) var(--s-4);
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+    transition: color 0.5s var(--ease-out);
+  }
+  .svc__row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease-out);
+    border-radius: var(--radius-sm);
+  }
+  .svc__row:hover {
+    color: var(--paper-ink);
+  }
+  .svc__row:hover::before {
+    transform: scaleY(1);
+  }
+  .svc__num {
+    grid-area: num;
+    font-family: var(--font-display);
+    color: var(--primary);
+    font-weight: 600;
+    padding-top: 0.35em;
+  }
+  .svc__title {
+    grid-area: title;
+    font-size: var(--fs-lg);
+    letter-spacing: -0.03em;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .svc__row:hover .svc__num {
+    color: var(--secondary);
+  }
+  .svc__row:hover .svc__title {
+    transform: translateX(10px);
+  }
+  .svc__blurb {
+    grid-area: blurb;
+    color: var(--mute);
+    transition: color 0.5s;
+  }
+  .svc__row:hover .svc__blurb {
+    color: var(--mute-on-paper);
+  }
+  .svc__tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .svc__row:hover .tag {
+    border-color: rgb(var(--paper-ink-rgb) / 0.2);
+  }
+  .svc__arrow {
+    grid-area: arrow;
+    font-size: var(--fs-lg);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .svc__row:hover .svc__arrow {
+    transform: rotate(45deg);
+    color: var(--secondary);
+  }
+
+  .process {
+    margin-top: var(--section);
+  }
+  .process__title {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--s-7);
+  }
+  .process__track {
+    position: relative;
+  }
+  .process__steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-6);
+  }
+  .process__line {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    right: 22px;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .process__line span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+  }
+  .step {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .step__dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-weight: 600;
+    margin-bottom: var(--s-3);
+    transition:
+      background 0.5s,
+      color 0.5s,
+      border-color 0.5s;
+  }
+  .step.is-in .step__dot {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--ink);
+    transition-delay: calc(var(--d) * 250ms + 300ms);
+  }
+  .step h4 {
+    font-size: var(--fs-md);
+  }
+  .step p {
+    color: var(--mute);
+    font-size: var(--fs-sm);
+  }
+  .process__cta {
+    margin-top: var(--s-7);
+  }
+
+  @media (max-width: 900px) {
+    .svc__row {
+      grid-template-columns: 2.6rem 1fr auto;
+      grid-template-areas:
+        'num title arrow'
+        'num blurb blurb'
+        'num tags tags';
+      padding-inline: var(--s-2);
+    }
+    .process__steps {
+      grid-template-columns: 1fr;
+      padding-left: 0;
+    }
+    .process__line {
+      top: 22px;
+      bottom: 22px;
+      left: 22px;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+    .process__line span {
+      transform-origin: top;
+      transform: scaleY(var(--progress, 0));
+    }
+    .step {
+      grid-template-columns: 44px 1fr;
+      column-gap: var(--s-5);
+    }
+    .step__dot {
+      grid-row: span 2;
+      margin: 0;
+    }
+  }
+</style>

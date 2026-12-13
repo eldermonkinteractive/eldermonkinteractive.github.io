@@ -1,0 +1,75 @@
+[
+  {
+    "slug": "one-bit-kill",
+    "order": 1,
+    "title": "One Bit Kill",
+    "tagline": "A 1-bit top-down roguelike boomer shooter.",
+    "genre": "Roguelike shooter",
+    "platforms": [
+      "PC"
+    ],
+    "engine": "Unity",
+    "status": "In development",
+    "accent": "primary",
+    "art": "onebit",
+    "summary": "Fast, brutal and strictly monochrome. Fight through procedurally generated dungeons, stack weapon upgrades and push deeper with every run.",
+    "features": [
+      "Punchy combat built around a deep weapon-upgrade system",
+      "Progression that scales with every run",
+      "Hand-designed enemies on a tuned difficulty curve",
+      "Procedurally generated dungeons, never the same twice"
+    ],
+    "facts": {
+      "release": "TODO",
+      "team": "TODO",
+      "stores": "Steam, itch.io"
+    },
+    "links": {
+      "store": "TODO",
+      "itch": "TODO",
+      "trailer": "TODO",
+      "presskit": "TODO"
+    },
+    "media": {
+      "image": "TODO",
+      "video": "TODO",
+      "alt": "One Bit Kill gameplay"
+    }
+  },
+  {
+    "slug": "crumblechess",
+    "order": 2,
+    "title": "CrumbleChess",
+    "tagline": "A chess-based puzzle game for Android.",
+    "genre": "Puzzle / strategy",
+    "platforms": [
+      "Android"
+    ],
+    "engine": "TODO",
+    "status": "In development",
+    "accent": "secondary",
+    "art": "chess",
+    "summary": "Classic chess thinking, reshaped into bite-sized puzzles built for mobile play on Google Play.",
+    "features": [
+      "TODO",
+      "TODO",
+      "TODO"
+    ],
+    "facts": {
+      "release": "TODO",
+      "team": "TODO",
+      "stores": "Google Play"
+    },
+    "links": {
+      "store": "TODO",
+      "itch": "TODO",
+      "trailer": "TODO",
+      "presskit": "TODO"
+    },
+    "media": {
+      "image": "TODO",
+      "video": "TODO",
+      "alt": "CrumbleChess gameplay"
+    }
+  }
+]

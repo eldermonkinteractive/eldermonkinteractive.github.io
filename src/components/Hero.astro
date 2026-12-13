@@ -1,0 +1,353 @@
+---
+import { getEntry } from 'astro:content';
+
+const studio = (await getEntry('studio', 'studio'))!.data;
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <!-- Layered, parallaxed backdrop (decorative) -->
+  <div class="hero__layers" aria-hidden="true">
+    <div class="layer layer--orbs" data-depth="0.15">
+      <span class="orb orb--primary"></span>
+      <span class="orb orb--secondary"></span>
+      <span class="orb orb--tertiary"></span>
+    </div>
+    <div class="layer layer--grid" data-depth="0.25"><div class="grid-floor"></div></div>
+    <div class="layer layer--shapes" data-depth="0.55">
+      <span class="shape shape--ring" style="--x:12%;--y:22%;--s:70px;--r:0s"></span>
+      <span class="shape shape--plus" style="--x:46%;--y:14%;--s:22px;--r:-2s"></span>
+      <span class="shape shape--square" style="--x:88%;--y:78%;--s:26px;--r:-4s"></span>
+      <span class="shape shape--ring shape--sm" style="--x:58%;--y:84%;--s:34px;--r:-1s"></span>
+      <span class="shape shape--plus" style="--x:6%;--y:76%;--s:18px;--r:-3s"></span>
+      <span class="shape shape--tri" style="--x:94%;--y:20%;--s:30px;--r:-5s"></span>
+    </div>
+    <div class="layer layer--scene" data-depth="0.08">
+      <canvas class="hero__canvas" data-scene></canvas>
+      <div class="scene-fallback"><span></span></div>
+    </div>
+  </div>
+
+  <div class="hero__content container">
+    <p class="eyebrow hero__eyebrow" data-hero-fade style="--d:0">Independent game studio · PC &amp; Android</p>
+
+    <h1 id="hero-title" class="hero__title">
+      <span class="line-mask"><span style="--d:0">Small studio.</span></span>
+      <span class="line-mask"><span style="--d:1"><em class="serif accent">Sharp</em> games.</span></span>
+    </h1>
+
+    <p class="hero__pitch" data-hero-fade style="--d:3">{studio.pitch}</p>
+
+    <div class="hero__ctas" data-hero-fade style="--d:4">
+      <a href="#games" class="btn btn--primary">Explore our games <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="#contact" class="btn btn--ghost">Partner with us</a>
+    </div>
+
+    <p class="hero__status" data-hero-fade style="--d:5">
+      <span class="dot" aria-hidden="true"></span>
+      Open for client projects &amp; investment conversations
+    </p>
+  </div>
+
+  <div class="hero__bottom container" data-hero-fade style="--d:6">
+    <a href="#games" class="hero__scroll" aria-label="Scroll to games">
+      <span class="hero__scroll-line" aria-hidden="true"></span>
+      Scroll
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: max(100svh, 680px);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding-top: 130px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__layers {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .layer {
+    position: absolute;
+    inset: -4%;
+    will-change: transform;
+  }
+
+  /* Orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+    animation: drift 18s var(--ease-in-out) infinite alternate;
+  }
+  .orb--primary {
+    width: 46vw;
+    height: 46vw;
+    max-width: 680px;
+    max-height: 680px;
+    right: 2%;
+    top: 8%;
+    background: radial-gradient(circle, rgb(var(--primary-rgb) / 0.45), transparent 65%);
+  }
+  .orb--secondary {
+    width: 40vw;
+    height: 40vw;
+    max-width: 560px;
+    max-height: 560px;
+    left: -8%;
+    bottom: -10%;
+    background: radial-gradient(circle, rgb(var(--secondary-rgb) / 0.55), transparent 65%);
+    animation-duration: 22s;
+    animation-delay: -6s;
+  }
+  .orb--tertiary {
+    width: 26vw;
+    height: 26vw;
+    max-width: 380px;
+    max-height: 380px;
+    left: 38%;
+    top: -12%;
+    background: radial-gradient(circle, rgb(var(--secondary-lite-rgb) / 0.45), transparent 65%);
+    animation-duration: 26s;
+    animation-delay: -12s;
+  }
+  @keyframes drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      transform: translate(6%, -8%) scale(1.15);
+    }
+  }
+
+  /* Perspective grid floor */
+  .layer--grid {
+    perspective: 600px;
+    overflow: hidden;
+  }
+  .grid-floor {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -20%;
+    height: 70%;
+    background-image:
+      linear-gradient(to right, rgb(var(--paper-rgb) / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--paper-rgb) / 0.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+    transform: rotateX(68deg);
+    transform-origin: 50% 0;
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent);
+    animation: floor 6s linear infinite;
+  }
+  @keyframes floor {
+    to {
+      background-position: 0 64px;
+    }
+  }
+
+  /* Floating shapes */
+  .shape {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s);
+    height: var(--s);
+    animation: float 9s var(--ease-in-out) infinite alternate;
+    animation-delay: var(--r);
+  }
+  .shape--ring {
+    border: 1.5px solid rgb(var(--paper-rgb) / 0.22);
+    border-radius: 50%;
+  }
+  .shape--sm {
+    border-color: rgb(var(--primary-rgb) / 0.6);
+  }
+  .shape--plus::before,
+  .shape--plus::after {
+    content: '';
+    position: absolute;
+    background: var(--primary);
+    opacity: 0.8;
+  }
+  .shape--plus::before {
+    inset: 45% 0;
+  }
+  .shape--plus::after {
+    inset: 0 45%;
+  }
+  .shape--square {
+    border: 1.5px solid var(--secondary-lite);
+    transform: rotate(20deg);
+    opacity: 0.7;
+  }
+  .shape--tri {
+    background: var(--secondary);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    opacity: 0.55;
+  }
+  @keyframes float {
+    from {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    to {
+      translate: 0 -26px;
+      rotate: 40deg;
+    }
+  }
+
+  /* 3D scene */
+  .layer--scene {
+    inset: 0;
+  }
+  .hero__canvas {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 58%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.6s var(--ease-out);
+  }
+  :global(.scene-ready) .hero__canvas {
+    opacity: 1;
+  }
+  .scene-fallback {
+    position: absolute;
+    right: 14%;
+    top: 50%;
+    width: min(32vw, 420px);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    transition: opacity 1s;
+  }
+  .scene-fallback span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgb(var(--paper-rgb) / 0.15);
+    background: radial-gradient(circle at 35% 30%, rgb(var(--primary-rgb) / 0.35), transparent 60%);
+  }
+  :global(.scene-ready) .scene-fallback {
+    opacity: 0;
+  }
+
+  /* Content */
+  .hero__content {
+    align-self: center;
+    display: grid;
+    justify-items: start;
+    gap: var(--s-5);
+    padding-block: var(--s-7);
+  }
+  .hero__title {
+    font-size: var(--fs-hero);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.94;
+  }
+  .hero__title .serif {
+    font-size: 1.08em;
+    letter-spacing: -0.02em;
+    padding-right: 0.06em;
+  }
+  .hero__pitch {
+    max-width: 34rem;
+    font-size: var(--fs-md);
+    color: rgb(var(--paper-rgb) / 0.78);
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    font-size: var(--fs-sm);
+    color: var(--mute);
+  }
+
+  :global(.js) [data-hero-fade] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 1s var(--ease-out),
+      transform 1s var(--ease-out);
+    transition-delay: calc(var(--d) * 110ms + 250ms);
+  }
+  :global(.is-loaded) [data-hero-fade] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Bottom bar */
+  .hero__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-5);
+    padding-block: var(--s-5) var(--s-6);
+  }
+  .hero__scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8em;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .hero__scroll-line {
+    position: relative;
+    width: 1px;
+    height: 38px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--primary);
+    animation: scroll-cue 2s var(--ease-in-out) infinite;
+  }
+  @keyframes scroll-cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero__canvas {
+      width: 100%;
+      height: 62%;
+      top: auto;
+      bottom: 12%;
+      opacity: 0;
+    }
+    :global(.scene-ready) .hero__canvas {
+      opacity: 0.55;
+    }
+    .scene-fallback {
+      right: -10%;
+      width: 70vw;
+    }
+    .hero__scroll {
+      display: none;
+    }
+  }
+</style>
